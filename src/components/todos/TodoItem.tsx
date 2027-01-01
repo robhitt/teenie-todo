@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
-import { Trash2, Check, Pencil } from 'lucide-react'
+import { Trash2, Pencil } from 'lucide-react'
+import { CheckBurst } from '@/components/ui/atomic'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import type { Todo } from '@/types/database'
@@ -8,6 +9,8 @@ interface TodoItemProps {
   todo: Todo
   /** Just added by this user: scroll to it and highlight it briefly */
   isNew?: boolean
+  /** Just checked off: play the starburst */
+  isBursting?: boolean
   onToggle: (id: string, isCompleted: boolean) => void
   onDelete: (id: string) => void
   onEdit: (id: string, text: string) => void
@@ -16,7 +19,7 @@ interface TodoItemProps {
 const SWIPE_MAX = 144 // two 72px buttons: Edit + Delete
 const SWIPE_THRESHOLD = 50
 
-export function TodoItem({ todo, isNew = false, onToggle, onDelete, onEdit }: TodoItemProps) {
+export function TodoItem({ todo, isNew = false, isBursting = false, onToggle, onDelete, onEdit }: TodoItemProps) {
   const [isEditing, setIsEditing] = useState(false)
   const [editText, setEditText] = useState(todo.text)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -127,7 +130,7 @@ export function TodoItem({ todo, isNew = false, onToggle, onDelete, onEdit }: To
   return (
     <div
       ref={rowRef}
-      className={cn('flex border-b transition-colors duration-700', isNew && 'bg-highlighter/70')}
+      className={cn('flex border-b transition-colors duration-700', isNew && 'bg-mustard/40')}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
@@ -136,8 +139,8 @@ export function TodoItem({ todo, isNew = false, onToggle, onDelete, onEdit }: To
       {/* Content area — stays in place, shrinks from right when swiping */}
       <div
         className={cn(
-          'group flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-6 py-1.5 pl-3 pr-2 transition-colors duration-150',
-          '[@media(hover:hover)]:hover:bg-primary/5 active:bg-primary/10',
+          'group flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-3 py-1.5 pl-2 pr-2 transition-colors duration-150',
+          '[@media(hover:hover)]:hover:bg-turquoise/15 active:bg-turquoise/25',
         )}
         onClick={handleToggle}
       >
@@ -147,16 +150,15 @@ export function TodoItem({ todo, isNew = false, onToggle, onDelete, onEdit }: To
           aria-checked={todo.is_completed}
           aria-label={todo.text}
           className={cn(
-            'flex h-5 w-5 shrink-0 items-center justify-center rounded-[5px] border-2 transition-all duration-150',
+            'flex h-7 w-7 shrink-0 items-center justify-center rounded-tv',
             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
-            'active:scale-90',
-            todo.is_completed
-              ? 'border-primary bg-primary'
-              : 'border-foreground/45 bg-transparent'
+            'transition-transform duration-150 active:scale-90'
           )}
           onClick={(e) => { e.stopPropagation(); handleToggle() }}
         >
-          {todo.is_completed && <Check className="h-3.5 w-3.5 text-primary-foreground" strokeWidth={3.5} />}
+          {todo.is_completed
+            ? <CheckBurst className={cn('h-7 w-7', isBursting && 'animate-burst')} />
+            : <span className="h-[22px] w-[22px] rounded-tv-sm border-2 border-primary bg-card" />}
         </button>
         {isEditing ? (
           <>
@@ -179,15 +181,15 @@ export function TodoItem({ todo, isNew = false, onToggle, onDelete, onEdit }: To
             onPointerDown={(e) => e.stopPropagation()}
             onTouchStart={(e) => e.stopPropagation()}
             // 16px text on phones stops iOS zooming in on focus
-            className="relative z-30 min-w-0 flex-1 rounded-none border-b-2 border-primary bg-transparent text-base outline-none md:text-[15px]"
+            className="relative z-30 min-w-0 flex-1 rounded-none border-b-2 border-primary bg-transparent text-[17px] outline-none"
           />
           </>
         ) : (
           <span
             className={cn(
               // Long items wrap so they can always be read in full
-              'min-w-0 flex-1 text-base leading-snug [overflow-wrap:anywhere] md:text-[15px]',
-              todo.is_completed && 'text-muted-foreground line-through decoration-primary/60 decoration-[1.5px]'
+              'min-w-0 flex-1 text-[17px] leading-snug [overflow-wrap:anywhere]',
+              todo.is_completed && 'text-muted-foreground line-through decoration-tomato/60 decoration-[1.5px]'
             )}
           >
             {todo.text}
@@ -231,7 +233,7 @@ export function TodoItem({ todo, isNew = false, onToggle, onDelete, onEdit }: To
         >
           <button
             type="button"
-            className="flex min-w-0 flex-1 items-center justify-center overflow-hidden bg-pad text-foreground"
+            className="flex min-w-0 flex-1 items-center justify-center overflow-hidden bg-mustard text-foreground"
             onClick={handleEditStart}
           >
             Edit

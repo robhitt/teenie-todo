@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Outlet } from 'react-router-dom'
 import { Menu } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Starburst } from '@/components/ui/atomic'
 import { Sidebar } from './Sidebar'
 import { OfflineBanner } from './OfflineBanner'
 
@@ -30,11 +31,12 @@ export function AppLayout() {
 
       <div className="flex flex-1 flex-col overflow-hidden">
         {/* Mobile header */}
-        <div className="flex items-center bg-pad px-2 py-1 md:hidden">
+        <div className="roofline flex items-center bg-turquoise px-2 pb-3 pt-1 md:hidden">
           <Button variant="ghost" size="icon" className="h-11 w-11 hover:bg-foreground/10" aria-label="Open your lists" onClick={() => setSidebarOpen(true)}>
             <Menu className="h-5 w-5" />
           </Button>
-          <span className="ml-1 font-display text-xl font-bold">Teenie ToDo</span>
+          <span className="ml-1 font-logo text-2xl">Teenie ToDo</span>
+          <Starburst className="ml-auto mr-3 h-8 w-8 text-white" />
         </div>
 
         <OfflineBanner />

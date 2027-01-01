@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Provider } from 'react-redux'
 import { BrowserRouter, Routes, Route, Link, useNavigate } from 'react-router-dom'
 import { buttonVariants } from '@/components/ui/button'
+import { Starburst } from '@/components/ui/atomic'
 import { Toaster } from 'sonner'
 import { store } from '@/store/store'
 import { useAppSelector } from '@/store/hooks'
@@ -27,7 +28,8 @@ function HomeRedirect() {
 
   return (
     <div className="mx-auto max-w-md px-6 py-16">
-      <h1 className="font-display text-3xl font-bold">Start your first list</h1>
+      <Starburst className="mb-4 h-16 w-16 text-tomato" />
+      <h1 className="font-display text-4xl">Start your first list</h1>
       <p className="mb-6 mt-2 text-muted-foreground">
         Groceries, errands, a packing list. You can share it once it’s made.
       </p>
@@ -65,8 +67,8 @@ function App() {
         offset={{ bottom: 88 }}
         mobileOffset={{ bottom: 'calc(84px + env(safe-area-inset-bottom))' }}
         toastOptions={{
-          style: { background: 'var(--color-foreground)', color: 'var(--color-background)', border: 'none', fontFamily: 'var(--font-sans)' },
-          actionButtonStyle: { background: 'var(--color-pad)', color: 'var(--color-foreground)', fontWeight: 600, height: 36, padding: '0 14px' },
+          style: { background: 'var(--color-foreground)', color: 'var(--color-background)', border: 'none', fontFamily: 'var(--font-sans)', fontSize: 15, borderRadius: 'var(--radius-tv)' },
+          actionButtonStyle: { background: 'var(--color-mustard)', color: 'var(--color-foreground)', fontWeight: 600, height: 36, padding: '0 14px' },
         }}
       />
     </Provider>

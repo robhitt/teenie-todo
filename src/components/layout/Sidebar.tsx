@@ -26,9 +26,9 @@ export function Sidebar({ onNavigate }: SidebarProps) {
   }
 
   return (
-    <div className="flex h-full w-full flex-col bg-pad md:w-64">
-      <div className="flex items-center justify-between py-3 pl-5 pr-3">
-        <h2 className="font-display text-2xl font-bold">Teenie ToDo</h2>
+    <div className="flex h-full w-full flex-col bg-turquoise md:w-64">
+      <div className="flex items-center justify-between py-4 pl-5 pr-3">
+        <h2 className="font-logo text-[26px] leading-none">Teenie ToDo</h2>
         <Button variant="ghost" size="icon" className="hover:bg-foreground/10" onClick={handleSignOut} title="Sign out" aria-label="Sign out">
           <LogOut className="h-4 w-4" />
         </Button>
@@ -38,7 +38,7 @@ export function Sidebar({ onNavigate }: SidebarProps) {
         {listsLoading ? (
           <div className="space-y-2 p-2">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="h-9 animate-pulse rounded-md bg-foreground/10" />
+              <div key={i} className="h-9 animate-pulse rounded-tv bg-foreground/10" />
             ))}
           </div>
         ) : lists.length === 0 ? (
@@ -53,8 +53,8 @@ export function Sidebar({ onNavigate }: SidebarProps) {
               onClick={onNavigate}
               className={({ isActive }) =>
                 cn(
-                  'flex min-h-11 items-center gap-2 rounded-l-md px-3 py-2.5 text-[15px] transition-colors',
-                  isActive ? 'bg-background font-semibold' : 'hover:bg-foreground/10'
+                  'flex min-h-11 items-center gap-2 px-4 py-2.5 text-base transition-colors',
+                  isActive ? 'sign-tab bg-background font-semibold' : 'hover:bg-white/25'
                 )
               }
             >
@@ -67,11 +67,13 @@ export function Sidebar({ onNavigate }: SidebarProps) {
         )}
       </nav>
 
-      <div className="border-t border-foreground/15 p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+      <div aria-hidden="true" className="laminate h-28 shrink-0 [@media(max-height:560px)]:hidden" />
+
+      <div className="bg-turquoise-deep p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
         <NavLink
           to="/new-list"
           onClick={onNavigate}
-          className="flex items-center gap-2 rounded-md min-h-11 px-3 py-2.5 text-[15px] font-semibold transition-colors hover:bg-foreground/10"
+          className="flex items-center gap-2 rounded-tv min-h-11 px-3 py-2.5 text-base font-semibold transition-colors hover:bg-foreground/10"
         >
           <Plus className="h-4 w-4" />
           New list

@@ -33,7 +33,7 @@ Environment variables in `.env.local`: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_
 
 **UI**: shadcn/ui-style components in `src/components/ui/` (CVA + Radix primitives). Icons from `lucide-react`. Toasts via `sonner` (`<Toaster>` in App.tsx, trigger with `toast()`). Drag-and-drop reordering via `@dnd-kit`.
 
-**Styling**: Tailwind CSS v4 — design tokens defined in `src/index.css` via `@theme inline` block, no `tailwind.config` file. Uses oklch color space. Look is a legal pad: flat `pad` yellow, pen-blue `primary`, ruled lines and a red `margin` rule (`paper-margin`, `paper-rules`). Headings use `font-display` (Gabarito), body uses Figtree. No gradients, blobs or glass effects.
+**Styling**: Tailwind CSS v4 — design tokens defined in `src/index.css` via `@theme inline` block, no `tailwind.config` file. Uses oklch color space. Look is a 1950s Populuxe kitchen: flat `turquoise`, `tomato` and `mustard`, lopsided `rounded-tv` corners, boomerang `laminate`. Atomic artwork (starbursts, progress clock, roadside sign) lives in `src/components/ui/atomic.tsx`. `font-logo` (Fontdiner Swanky) is for the app name only, `font-display` (Ranchers) for headings, Jost for everything else. Keep list rows calm; no gradients, blobs or glass effects.
 
 **PWA**: `vite-plugin-pwa` with `registerType: 'autoUpdate'` for service worker. Offline banner in `src/components/layout/OfflineBanner.tsx`.
 

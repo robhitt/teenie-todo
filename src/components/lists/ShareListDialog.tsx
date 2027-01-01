@@ -96,7 +96,7 @@ function InviteLinkSection({ listId, links, onLinksChange }: { listId: string; l
             )}
           </div>
           {links.map((link) => (
-            <div key={link.id} className="flex items-center justify-between rounded-md bg-muted px-3 py-1.5">
+            <div key={link.id} className="flex items-center justify-between rounded-tv bg-muted px-3 py-1.5">
               <span className="truncate font-mono text-xs text-muted-foreground">
                 ...{link.token.slice(-8)}
               </span>
@@ -206,7 +206,7 @@ export function ShareListDialog({ listId, isOpen, onClose }: ShareListDialogProp
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-foreground/50 sm:items-center" onClick={onClose}>
       <div role="dialog" aria-modal="true" aria-labelledby="share-title" className="max-h-[90dvh] w-full max-w-md overflow-auto rounded-t-xl bg-background p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:mx-4 sm:rounded-xl" onClick={(e) => e.stopPropagation()}>
         <div className="mb-4 flex items-center justify-between">
-          <h2 id="share-title" className="font-display text-2xl font-bold">Share this list</h2>
+          <h2 id="share-title" className="font-display text-3xl">Share this list</h2>
           <Button variant="ghost" size="icon" className="-mr-2 h-11 w-11" aria-label="Close" onClick={onClose}>
             <X className="h-4 w-4" />
           </Button>
@@ -236,7 +236,7 @@ export function ShareListDialog({ listId, isOpen, onClose }: ShareListDialogProp
           <div className="space-y-2">
             <p className="text-xs font-medium text-muted-foreground">Shared with</p>
             {shares.map((share) => (
-              <div key={share.id} className="flex items-center justify-between rounded-md bg-muted px-3 py-2">
+              <div key={share.id} className="flex items-center justify-between rounded-tv bg-muted px-3 py-2">
                 <span className="min-w-0 truncate text-sm">{share.profile?.email ?? share.shared_with_id}</span>
                 <Button variant="ghost" size="icon" className="-mr-2 h-10 w-10" aria-label={`Remove ${share.profile?.email ?? 'this person'}`} onClick={() => handleRemove(share.id)}>
                   <X className="h-3 w-3" />

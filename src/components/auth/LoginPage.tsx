@@ -1,19 +1,10 @@
-import { Check } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { Button } from '@/components/ui/button'
-import { cn } from '@/lib/utils'
+import { RoadsideSign, Starburst } from '@/components/ui/atomic'
 
 interface LoginPageProps {
   redirectTo?: string
 }
-
-const SAMPLE_ITEMS = [
-  { text: 'Peanut butter', done: true },
-  { text: 'Milk', done: true },
-  { text: 'Birthday candles', done: false },
-  { text: 'Lemons', done: false },
-  { text: 'Dog food', done: false },
-]
 
 function GoogleIcon() {
   return (
@@ -23,26 +14,6 @@ function GoogleIcon() {
       <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
       <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
     </svg>
-  )
-}
-
-/** Decorative picture of the product: a page from the pad */
-function SamplePad() {
-  return (
-    <div aria-hidden="true" className="w-full max-w-sm -rotate-2 bg-background shadow-[10px_12px_0_var(--color-pad-deep)]">
-      <div className="h-7 bg-foreground" />
-      <div className="paper-margin pb-11">
-        <p className="border-b py-3 pl-14 font-display text-2xl font-bold">Groceries</p>
-        {SAMPLE_ITEMS.map(({ text, done }) => (
-          <div key={text} className="flex h-11 items-center border-b pl-3">
-            <span className={cn('flex h-5 w-5 items-center justify-center rounded-[5px] border-2', done ? 'border-primary bg-primary' : 'border-foreground/45')}>
-              {done && <Check className="h-3.5 w-3.5 text-white" strokeWidth={3.5} />}
-            </span>
-            <span className={cn('ml-6', done && 'text-muted-foreground line-through decoration-primary/60 decoration-[1.5px]')}>{text}</span>
-          </div>
-        ))}
-      </div>
-    </div>
   )
 }
 
@@ -57,27 +28,34 @@ export function LoginPage({ redirectTo }: LoginPageProps) {
   }
 
   return (
-    <main className="flex min-h-[100dvh] items-center overflow-hidden bg-pad px-6 py-10">
-      <div className="mx-auto grid w-full max-w-5xl items-center gap-12 md:grid-cols-2 md:gap-16">
-        <div>
-          <h1 className="font-display text-5xl font-extrabold leading-none tracking-tight md:text-7xl">
-            Teenie ToDo
-          </h1>
-          <p className="mt-4 max-w-sm text-lg leading-snug md:mt-6 md:text-xl">
-            One list, shared. Check off the milk and everyone else sees it’s done.
+    <main className="relative flex min-h-[100dvh] flex-col overflow-hidden bg-turquoise">
+      <Starburst className="absolute left-[6%] top-[7%] h-14 w-14 text-white md:h-24 md:w-24" />
+      <Starburst className="absolute right-[7%] top-[16%] h-10 w-10 text-mustard md:top-[10%] md:h-16 md:w-16" />
+      <Starburst className="absolute bottom-[30%] right-[4%] hidden h-20 w-20 text-white md:block" />
+
+      <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-end pt-6 md:grid md:grid-cols-2 md:items-end md:gap-12 md:px-6">
+        <RoadsideSign className="mx-auto h-[min(52dvh,560px)] w-full px-6 md:h-[min(82dvh,720px)] md:px-0" />
+        {/* On phones this is the counter the sign stands on */}
+        <div className="relative border-t-8 border-foreground bg-background px-6 pb-5 pt-5 md:self-center md:border-0 md:bg-transparent md:p-0">
+          <h1 className="sr-only">Teenie ToDo</h1>
+          <p className="font-display text-4xl leading-none md:text-6xl">One list, shared.</p>
+          <p className="mt-3 max-w-sm text-lg leading-snug md:mt-4 md:text-xl">
+            Check off the milk and everyone else sees it’s done.
           </p>
           <Button
             onClick={handleGoogleLogin}
             size="lg"
-            className="mt-6 h-12 w-full gap-3 text-base sm:w-auto md:mt-8"
+            className="mt-5 h-[52px] w-full gap-3 bg-foreground text-lg hover:bg-foreground/85 sm:w-auto md:mt-8"
           >
             <GoogleIcon />
             Sign in with Google
           </Button>
         </div>
-        <div className="flex justify-center">
-          <SamplePad />
-        </div>
+      </div>
+
+      {/* Laminate counter with a chrome edge */}
+      <div aria-hidden="true" className="h-14 shrink-0 border-foreground bg-background md:h-24 md:border-t-8">
+        <div className="laminate h-full" />
       </div>
     </main>
   )

@@ -37,6 +37,7 @@ import { renameList, deleteList } from '@/store/slices/listsSlice'
 import { useSearch } from '@/hooks/useSearch'
 import { useRealtimeSubscription } from '@/hooks/useRealtimeSubscription'
 import { cn } from '@/lib/utils'
+import { ProgressClock, Starburst } from '@/components/ui/atomic'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { ShareListDialog } from '@/components/lists/ShareListDialog'
@@ -65,12 +66,14 @@ function getSortMode(listId: string | undefined): SortMode {
 function SortableTodoItem({
   todo,
   isNew,
+  isBursting,
   onToggle,
   onDelete,
   onEdit,
 }: {
   todo: Todo
   isNew: boolean
+  isBursting: boolean
   onToggle: (id: string, isCompleted: boolean) => void
   onDelete: (id: string) => void
   onEdit: (id: string, text: string) => void
@@ -94,6 +97,7 @@ function SortableTodoItem({
       <TodoItem
         todo={todo}
         isNew={isNew}
+        isBursting={isBursting}
         onToggle={onToggle}
         onDelete={onDelete}
         onEdit={onEdit}
@@ -120,6 +124,8 @@ export function TodoList() {
   const [sortMode, setSortMode] = useState<SortMode>(() => getSortMode(listId))
   const [showSortMenu, setShowSortMenu] = useState(false)
 
+  // Keeps a just-checked item in place long enough to see its starburst
+  const [burstingId, setBurstingId] = useState<string | null>(null)
   const [newTodoId, setNewTodoId] = useState<string | null>(null)
 
   const addInputRef = useRef<AddTodoInputHandle>(null)
@@ -159,6 +165,12 @@ export function TodoList() {
     return () => clearTimeout(timer)
   }, [newTodoId])
 
+  useEffect(() => {
+    if (!burstingId) return
+    const timer = setTimeout(() => setBurstingId(null), 450)
+    return () => clearTimeout(timer)
+  }, [burstingId])
+
   const { query, setQuery, results } = useSearch(todos)
 
   const { active, completed } = useMemo(() => {
@@ -168,10 +180,10 @@ export function TodoList() {
       return a.sort_order - b.sort_order
     })
     return {
-      active: sorted.filter((t) => !t.is_completed),
-      completed: sorted.filter((t) => t.is_completed),
+      active: sorted.filter((t) => !t.is_completed || t.id === burstingId),
+      completed: sorted.filter((t) => t.is_completed && t.id !== burstingId),
     }
-  }, [results, sortMode])
+  }, [results, sortMode, burstingId])
 
   // Celebrate when all items are completed (use full list, not filtered results)
   const allActiveCount = todos.filter((t) => !t.is_completed).length
@@ -184,14 +196,18 @@ export function TodoList() {
       const frame = () => {
         confetti({
           particleCount: 3,
-          colors: ['#fbda3b', '#2b45d8', '#ee7486'],
+          shapes: ['star'],
+          scalar: 1.4,
+          colors: ['#35bdb2', '#dc4a2a', '#f0b429'],
           angle: 60,
           spread: 55,
           origin: { x: 0, y: 0.7 },
         })
         confetti({
           particleCount: 3,
-          colors: ['#fbda3b', '#2b45d8', '#ee7486'],
+          shapes: ['star'],
+          scalar: 1.4,
+          colors: ['#35bdb2', '#dc4a2a', '#f0b429'],
           angle: 120,
           spread: 55,
           origin: { x: 1, y: 0.7 },
@@ -224,6 +240,7 @@ export function TodoList() {
   }
 
   const handleToggle = (id: string, isCompleted: boolean) => {
+    setBurstingId(isCompleted ? id : null)
     dispatch(optimisticToggle(id))
     dispatch(toggleTodo({ id, isCompleted }))
     toast(isCompleted ? 'Checked off' : 'Back on the list', {
@@ -333,10 +350,10 @@ export function TodoList() {
     return (
       <div className="mx-auto max-w-2xl p-4">
         <div className="mb-4 h-8 w-48 animate-pulse rounded bg-muted" />
-        <div className="mb-4 h-9 animate-pulse rounded-md bg-muted" />
+        <div className="mb-4 h-9 animate-pulse rounded-tv bg-muted" />
         <div className="space-y-2">
           {[1, 2, 3, 4, 5].map((i) => (
-            <div key={i} className="h-10 animate-pulse rounded-md bg-muted" />
+            <div key={i} className="h-10 animate-pulse rounded-tv bg-muted" />
           ))}
         </div>
       </div>
@@ -353,17 +370,18 @@ export function TodoList() {
               onChange={(e) => setRenameName(e.target.value)}
               autoFocus
               aria-label="List name"
-              className="h-11 font-display text-xl font-bold md:text-xl"
+              className="h-11 font-display text-2xl md:text-2xl"
             />
             <Button type="submit" size="sm">Save</Button>
             <Button type="button" variant="ghost" size="sm" onClick={() => setIsRenaming(false)}>Cancel</Button>
           </form>
         ) : (
           <>
+            {todos.length > 0 && <ProgressClock done={allCompletedCount} total={todos.length} className="-ml-1 h-[72px] w-[72px] md:h-20 md:w-20" />}
             <div className="min-w-0 flex-1">
-              <h1 className="font-display text-3xl font-bold leading-tight [overflow-wrap:anywhere] md:text-4xl">{currentList?.name ?? 'List'}</h1>
+              <h1 className="font-display text-4xl leading-none [overflow-wrap:anywhere] md:text-5xl">{currentList?.name ?? 'List'}</h1>
               {todos.length > 0 && (
-                <p className="mt-0.5 text-sm text-muted-foreground">
+                <p className="mt-1 text-base text-muted-foreground">
                   {allActiveCount === 0 ? 'All done' : `${allActiveCount} to go`}
                   {allActiveCount > 0 && allCompletedCount > 0 && `, ${allCompletedCount} done`}
                 </p>
@@ -377,7 +395,7 @@ export function TodoList() {
               {showMenu && (
                 <>
                 <div className="fixed inset-0 z-[5]" onClick={() => setShowMenu(false)} />
-                <div className="absolute right-0 z-10 mt-1 w-48 rounded-md border bg-popover py-1 shadow-lg shadow-foreground/10">
+                <div className="absolute right-0 z-10 mt-1 w-48 rounded-tv overflow-hidden border-2 border-foreground bg-popover py-1 ">
                   <button
                     className="flex w-full items-center gap-2 px-3 py-2.5 text-sm hover:bg-accent min-h-[44px]"
                     onClick={() => { setShowShare(true); setShowMenu(false) }}
@@ -424,7 +442,7 @@ export function TodoList() {
           {showSortMenu && (
             <>
             <div className="fixed inset-0 z-[5]" onClick={() => setShowSortMenu(false)} />
-            <div className="absolute left-0 right-auto z-10 mt-1 w-36 rounded-md border bg-popover py-1 shadow-lg shadow-foreground/10 sm:left-auto sm:right-0">
+            <div className="absolute left-0 right-auto z-10 mt-1 w-36 rounded-tv overflow-hidden border-2 border-foreground bg-popover py-1  sm:left-auto sm:right-0">
               {(Object.keys(SORT_LABELS) as SortMode[]).map((mode) => (
                 <button
                   key={mode}
@@ -456,7 +474,7 @@ export function TodoList() {
       </div>
 
       <div
-        className="paper-margin flex flex-1 flex-col overflow-auto border-t [-webkit-overflow-scrolling:auto]"
+        className="flex-1 overflow-auto border-t-2 border-foreground pb-4 [-webkit-overflow-scrolling:auto]"
         // Dismiss the keyboard when the user drags the list. Not onScroll: phones
         // scroll by themselves when the keyboard opens, which would end an edit.
         onTouchMove={(e) => {
@@ -481,6 +499,7 @@ export function TodoList() {
                       key={todo.id}
                       todo={todo}
                       isNew={todo.id === newTodoId}
+                      isBursting={todo.id === burstingId}
                       onToggle={handleToggle}
                       onDelete={handleDelete}
                       onEdit={handleEdit}
@@ -494,6 +513,7 @@ export function TodoList() {
                   key={todo.id}
                   todo={todo}
                   isNew={todo.id === newTodoId}
+                  isBursting={todo.id === burstingId}
                   onToggle={handleToggle}
                   onDelete={handleDelete}
                   onEdit={handleEdit}
@@ -506,7 +526,7 @@ export function TodoList() {
         {completed.length > 0 && (
           <div>
             {active.length > 0 && (
-              <div className="flex h-[45px] items-center gap-2 border-b pl-14">
+              <div className="flex h-[45px] items-center gap-2 border-b pl-12">
                 <span className="flex-1 text-sm font-semibold text-muted-foreground">
                   Done ({completed.length})
                 </span>
@@ -533,17 +553,17 @@ export function TodoList() {
         )}
 
         {showCelebration && active.length === 0 && completed.length > 0 && (
-          <p role="status" className="border-b bg-highlighter py-3 pl-14 font-display text-xl font-bold">
+          <p role="status" className="flex items-center gap-3 py-4 pl-2 font-display text-3xl">
+            <Starburst className="h-10 w-10 text-tomato" />
             That’s everything!
           </p>
         )}
 
         {active.length === 0 && completed.length === 0 && (
-          <p className="flex min-h-[45px] items-center border-b pl-14 pr-2 text-muted-foreground">
+          <p className="flex min-h-[45px] items-center pl-12 pr-2 text-muted-foreground">
             {query ? `Nothing here matches “${query}”` : 'Nothing on this list yet'}
           </p>
         )}
-        <div aria-hidden="true" className="paper-rules min-h-11 flex-1" />
       </div>
 
       {!query && (

@@ -61,7 +61,7 @@ export const AddTodoInput = forwardRef<AddTodoInputHandle, AddTodoInputProps>(fu
       <button
         onClick={handleExpand}
         className={cn(
-          'flex w-full items-center gap-2 min-h-11 rounded-md border border-input bg-background px-3 py-2.5 text-left',
+          'flex w-full items-center gap-2 min-h-11 rounded-tv border-2 border-input bg-card px-3 py-2.5 text-left',
           'text-muted-foreground transition-colors hover:border-ring hover:text-foreground',
         )}
       >

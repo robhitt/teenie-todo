@@ -26,7 +26,7 @@ export function CreateListPage() {
 
   return (
     <div className="mx-auto max-w-md px-6 py-10">
-      <h1 className="mb-6 font-display text-3xl font-bold">New list</h1>
+      <h1 className="mb-6 font-display text-4xl">New list</h1>
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <Input
           value={name}

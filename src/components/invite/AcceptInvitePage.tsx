@@ -33,7 +33,7 @@ export function AcceptInvitePage() {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <div className="mx-auto max-w-sm px-4 text-center">
-          <h1 className="mb-2 font-display text-3xl font-bold">This invite didn’t work</h1>
+          <h1 className="mb-2 font-display text-4xl">This invite didn’t work</h1>
           <p className="mb-4 text-muted-foreground">{error}</p>
           <a href="/" className="font-semibold text-primary underline">Go to your lists</a>
         </div>

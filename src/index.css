@@ -1,34 +1,40 @@
 @import "tailwindcss";
-@import "@fontsource-variable/figtree";
-@import "@fontsource-variable/gabarito";
+@import "@fontsource-variable/jost";
+@import "@fontsource/ranchers";
+@import "@fontsource/fontdiner-swanky";
 
 @theme inline {
-  --color-background: oklch(1 0 0);
-  --color-foreground: oklch(0.26 0.06 275);
+  --color-background: oklch(0.988 0.008 95);
+  --color-foreground: oklch(0.27 0.025 220);
   --color-card: oklch(1 0 0);
-  --color-card-foreground: oklch(0.26 0.06 275);
+  --color-card-foreground: oklch(0.27 0.025 220);
   --color-popover: oklch(1 0 0);
-  --color-popover-foreground: oklch(0.26 0.06 275);
-  --color-primary: oklch(0.47 0.22 268);
+  --color-popover-foreground: oklch(0.27 0.025 220);
+  --color-primary: oklch(0.46 0.085 200);
   --color-primary-foreground: oklch(1 0 0);
-  --color-secondary: oklch(0.94 0.02 275);
-  --color-secondary-foreground: oklch(0.26 0.06 275);
-  --color-muted: oklch(0.965 0.01 275);
-  --color-muted-foreground: oklch(0.5 0.04 275);
-  --color-accent: oklch(0.955 0.018 275);
-  --color-accent-foreground: oklch(0.26 0.06 275);
-  --color-destructive: oklch(0.56 0.21 20);
+  --color-secondary: oklch(0.93 0.03 195);
+  --color-secondary-foreground: oklch(0.27 0.025 220);
+  --color-muted: oklch(0.95 0.018 195);
+  --color-muted-foreground: oklch(0.48 0.03 215);
+  --color-accent: oklch(0.94 0.03 195);
+  --color-accent-foreground: oklch(0.27 0.025 220);
+  --color-destructive: oklch(0.53 0.2 28);
   --color-destructive-foreground: oklch(1 0 0);
-  --color-border: oklch(0.9 0.025 270);
-  --color-input: oklch(0.8 0.04 270);
-  --color-ring: oklch(0.47 0.22 268);
-  /* Legal pad: yellow cover, red margin, pale blue rules */
-  --color-pad: oklch(0.9 0.165 97);
-  --color-pad-deep: oklch(0.83 0.165 92);
-  --color-margin: oklch(0.72 0.15 15);
-  --color-highlighter: oklch(0.96 0.1 102);
-  --font-sans: "Figtree Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-display: "Gabarito Variable", "Figtree Variable", -apple-system, sans-serif;
+  --color-border: oklch(0.89 0.025 195);
+  --color-input: oklch(0.7 0.045 200);
+  --color-ring: oklch(0.46 0.085 200);
+  /* Populuxe kitchen: turquoise laminate, tomato, mustard */
+  --color-turquoise: oklch(0.74 0.11 190);
+  --color-turquoise-deep: oklch(0.66 0.11 192);
+  --color-tomato: oklch(0.61 0.2 32);
+  --color-mustard: oklch(0.82 0.155 82);
+  --color-ray: oklch(0.82 0.05 195);
+  --font-sans: "Jost Variable", Futura, "Century Gothic", -apple-system, sans-serif;
+  --font-display: "Ranchers", "Jost Variable", sans-serif;
+  --font-logo: "Fontdiner Swanky", "Ranchers", serif;
+  /* Lopsided, like an old TV screen */
+  --radius-tv-sm: 8px 6px 9px 5px / 6px 9px 5px 8px;
+  --radius-tv: 15px 10px 16px 9px / 11px 15px 10px 14px;
   --radius: 0.5rem;
 }
 
@@ -60,18 +66,48 @@
   animation: slide-in-from-left 0.2s ease-out;
 }
 
-/* The red margin rule on list paper. Rows use see-through fills so it shows. */
-.paper-margin {
-  background-image: linear-gradient(var(--color-margin), var(--color-margin));
-  background-repeat: no-repeat;
-  background-size: 1px 100%;
-  background-position: 2.75rem 0;
+/* Single-weight sign lettering: never fake a bold */
+.font-display, .font-logo {
+  font-weight: 400;
+  font-synthesis: none;
 }
 
-/* Blank ruled lines, spaced to match a one-line row */
-.paper-rules {
-  background-image: linear-gradient(to bottom, transparent calc(100% - 1px), var(--color-border) 0);
-  background-size: 100% 45px;
+.font-display {
+  word-spacing: 0.12em;
+}
+
+/* Boomerang laminate */
+.laminate {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22168%22 height=%22112%22%3E%3Cpath d=%22M4 45C1 45 0 42 1 39L9 15Q11 9 17 8L41 1C46 0 48 5 44 8L29 19Q21 24 18 30L9 43C8 45 6 46 4 45Z%22 transform=%22translate%288 6%29 rotate%280 24 24%29 scale%280.95%29%22 fill=%22none%22 stroke=%22%231f6f72%22 stroke-width=%222%22/%3E%3Cpath d=%22M4 45C1 45 0 42 1 39L9 15Q11 9 17 8L41 1C46 0 48 5 44 8L29 19Q21 24 18 30L9 43C8 45 6 46 4 45Z%22 transform=%22translate%2820 18%29 rotate%288 24 24%29 scale%280.8%29%22 fill=%22%23dc4a2a%22/%3E%3Cpath d=%22M4 45C1 45 0 42 1 39L9 15Q11 9 17 8L41 1C46 0 48 5 44 8L29 19Q21 24 18 30L9 43C8 45 6 46 4 45Z%22 transform=%22translate%2892 4%29 rotate%28100 24 24%29 scale%280.9%29%22 fill=%22%23f0b429%22/%3E%3Cpath d=%22M4 45C1 45 0 42 1 39L9 15Q11 9 17 8L41 1C46 0 48 5 44 8L29 19Q21 24 18 30L9 43C8 45 6 46 4 45Z%22 transform=%22translate%28108 54%29 rotate%28190 24 24%29 scale%280.95%29%22 fill=%22%23fff%22 stroke=%22%231f6f72%22 stroke-width=%222%22/%3E%3Cpath d=%22M4 45C1 45 0 42 1 39L9 15Q11 9 17 8L41 1C46 0 48 5 44 8L29 19Q21 24 18 30L9 43C8 45 6 46 4 45Z%22 transform=%22translate%2836 64%29 rotate%28275 24 24%29 scale%280.75%29%22 fill=%22%231f6f72%22/%3E%3Cg fill=%22%231f6f72%22%3E%3Cpath d=%22M0-11L1.6-1.6 11 0 1.6 1.6 0 11-1.6 1.6-11 0-1.6-1.6Z%22 transform=%22translate%2876 52%29%22/%3E%3Cpath d=%22M0-11L1.6-1.6 11 0 1.6 1.6 0 11-1.6 1.6-11 0-1.6-1.6Z%22 transform=%22translate%28150 30%29 scale%28.65%29%22/%3E%3Cpath d=%22M0-11L1.6-1.6 11 0 1.6 1.6 0 11-1.6 1.6-11 0-1.6-1.6Z%22 transform=%22translate%2816 92%29 scale%28.65%29%22/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Sidebar tab shaped like a Googie sign panel, flaring toward the page */
+.sign-tab {
+  clip-path: polygon(0 12%, 100% 0, 100% 100%, 10px 90%);
+}
+
+/* Slanted roofline under the phone header */
+.roofline {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), 0 100%);
+}
+
+@keyframes burst {
+  0% { transform: scale(0.3) rotate(-90deg); }
+  60% { transform: scale(1.45) rotate(10deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+
+.animate-burst {
+  animation: burst 0.4s ease-out;
+}
+
+@keyframes bulb {
+  0%, 45% { opacity: 1; }
+  55%, 100% { opacity: 0.45; }
+}
+
+.sign-bulb {
+  animation: bulb 1.6s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

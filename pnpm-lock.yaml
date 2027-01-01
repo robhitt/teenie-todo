@@ -17,12 +17,15 @@ importers:
       '@dnd-kit/utilities':
         specifier: ^3.2.2
         version: 3.2.2(react@19.2.4)
-      '@fontsource-variable/figtree':
+      '@fontsource-variable/jost':
         specifier: ^6.0.1
         version: 6.0.1
-      '@fontsource-variable/gabarito':
-        specifier: ^6.0.1
-        version: 6.0.1
+      '@fontsource/fontdiner-swanky':
+        specifier: ^6.0.0
+        version: 6.0.0
+      '@fontsource/ranchers':
+        specifier: ^6.0.0
+        version: 6.0.0
       '@radix-ui/react-slot':
         specifier: ^1.2.4
         version: 1.2.4(@types/react@19.2.14)(react@19.2.4)
@@ -1032,11 +1035,14 @@ packages:
     resolution: {integrity: sha512-vBZP4NlzfOlerQTnba4aqZoMhE/a9HY7HRqoOPaETQcSQuWEIyZMHGfVu6w9wGtGK5fED5qRs2DteVCjOH60sA==}
     engines: {node: '>=14'}
 
-  '@fontsource-variable/figtree@6.0.1':
-    resolution: {integrity: sha512-F85BdAajd8zdEcFGm+98Po8N64bls9ME7SfFD+YJzi983zN0Kzps5r8oiQTqpq5hmOHMVIet4wKMUwpPVtzUiw==}
+  '@fontsource-variable/jost@6.0.1':
+    resolution: {integrity: sha512-zOwd2BVxFiVdkoYDtPZ8gWHujGRC3bYeltZCis91WSMYR62W6wpWKGv/HY8NpXytDCkNceVXPPcPtSIKtPKKaA==}
 
-  '@fontsource-variable/gabarito@6.0.1':
-    resolution: {integrity: sha512-BICBIMTAUBBizikKwTy1xgTFnP96Mqk+zgAoXbum4yQh3jdReq4G0aU/r0xJWCaLB0J7MhL71LyQxdL8VtZ1hA==}
+  '@fontsource/fontdiner-swanky@6.0.0':
+    resolution: {integrity: sha512-1fjGMJZcXzQvvxPLyVNkcYuOa9I8g1C5ejOvAUlwxtNyiRsWOKWbA32nw6H6rFEcJcOcn7kVk9KCXx4+36IYWA==}
+
+  '@fontsource/ranchers@6.0.0':
+    resolution: {integrity: sha512-5HwfYEilAd9DGUzfFC9qp0FSB3rOZtGou36SV1Q9e89Jj+v/0+2C7dKO1oqeTKfLO/S76Aeff8xoY4AxLuc04Q==}
 
   '@humanfs/core@0.19.1':
     resolution: {integrity: sha512-5DyQ4+1JEUzejeK1JGICcideyfUbGixgS9jNgex5nqkW+cY7WZhxBigmieN5Qnw9ZosSNVC9KQKyb+GUaGyKUA==}
@@ -4216,9 +4222,11 @@ snapshots:
 
   '@fastify/busboy@2.1.1': {}
 
-  '@fontsource-variable/figtree@6.0.1': {}
+  '@fontsource-variable/jost@6.0.1': {}
 
-  '@fontsource-variable/gabarito@6.0.1': {}
+  '@fontsource/fontdiner-swanky@6.0.0': {}
+
+  '@fontsource/ranchers@6.0.0': {}
 
   '@humanfs/core@0.19.1': {}
 
