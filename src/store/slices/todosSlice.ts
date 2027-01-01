@@ -114,6 +114,10 @@ const todosSlice = createSlice({
         todo.completed_at = todo.is_completed ? new Date().toISOString() : null
       }
     },
+    optimisticEdit(state, action: PayloadAction<{ id: string; text: string }>) {
+      const todo = state.items.find((t) => t.id === action.payload.id)
+      if (todo) todo.text = action.payload.text
+    },
     realtimeUpsert(state, action: PayloadAction<Todo>) {
       const index = state.items.findIndex((t) => t.id === action.payload.id)
       if (index !== -1) {
@@ -178,5 +182,5 @@ const todosSlice = createSlice({
   },
 })
 
-export const { clearTodos, optimisticToggle, realtimeUpsert, realtimeDelete, optimisticReorder } = todosSlice.actions
+export const { clearTodos, optimisticToggle, optimisticEdit, realtimeUpsert, realtimeDelete, optimisticReorder } = todosSlice.actions
 export default todosSlice.reducer

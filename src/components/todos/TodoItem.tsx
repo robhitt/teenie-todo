@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
-import { Trash2, Check } from 'lucide-react'
+import { Trash2, Check, Pencil } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import type { Todo } from '@/types/database'
@@ -11,7 +11,7 @@ interface TodoItemProps {
   onEdit: (id: string, text: string) => void
 }
 
-const SWIPE_MAX = 80
+const SWIPE_MAX = 144 // two 72px buttons: Edit + Delete
 const SWIPE_THRESHOLD = 50
 
 export function TodoItem({ todo, onToggle, onDelete, onEdit }: TodoItemProps) {
@@ -35,11 +35,17 @@ export function TodoItem({ todo, onToggle, onDelete, onEdit }: TodoItemProps) {
 
   const handleToggle = () => {
     if (isEditing || swiping.current) return
+    // With the swipe actions open, a tap closes them instead of toggling
+    if (revealWidth > 0) {
+      setRevealWidth(0)
+      return
+    }
     onToggle(todo.id, !todo.is_completed)
   }
 
-  const handleDoubleClick = (e: React.MouseEvent) => {
+  const handleEditStart = (e: React.MouseEvent) => {
     e.stopPropagation()
+    setRevealWidth(0)
     setEditText(todo.text)
     setIsEditing(true)
   }
@@ -53,8 +59,9 @@ export function TodoItem({ todo, onToggle, onDelete, onEdit }: TodoItemProps) {
   }
 
   const handleEditKeyDown = (e: React.KeyboardEvent) => {
+    if (e.nativeEvent.isComposing) return
     if (e.key === 'Enter') {
-      handleEditSave()
+      inputRef.current?.blur() // saves via onBlur
     } else if (e.key === 'Escape') {
       setEditText(todo.text)
       setIsEditing(false)
@@ -62,12 +69,13 @@ export function TodoItem({ todo, onToggle, onDelete, onEdit }: TodoItemProps) {
   }
 
   const handleTouchStart = useCallback((e: React.TouchEvent) => {
+    if (isEditing) return
     const touch = e.touches[0]
     touchStart.current = { x: touch.clientX, y: touch.clientY }
     startReveal.current = revealWidth
     locked.current = null
     swiping.current = false
-  }, [revealWidth])
+  }, [isEditing, revealWidth])
 
   const handleTouchMove = useCallback((e: React.TouchEvent) => {
     if (!touchStart.current) return
@@ -95,7 +103,9 @@ export function TodoItem({ todo, onToggle, onDelete, onEdit }: TodoItemProps) {
     if (!swiping.current) return
     // Small delay to prevent toggle firing on swipe end
     setTimeout(() => { swiping.current = false }, 50)
-    setRevealWidth((prev) => (prev >= SWIPE_THRESHOLD ? SWIPE_MAX : 0))
+    // Measure from where the swipe began, so closing takes as little as opening
+    const openAt = startReveal.current > 0 ? SWIPE_MAX - SWIPE_THRESHOLD : SWIPE_THRESHOLD
+    setRevealWidth((prev) => (prev >= openAt ? SWIPE_MAX : 0))
   }, [])
 
   const isAnimating = revealWidth === 0 || revealWidth === SWIPE_MAX
@@ -106,11 +116,12 @@ export function TodoItem({ todo, onToggle, onDelete, onEdit }: TodoItemProps) {
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
+      onTouchCancel={handleTouchEnd}
     >
       {/* Content area — stays in place, shrinks from right when swiping */}
       <div
         className={cn(
-          'group flex min-w-0 flex-1 items-center gap-3 rounded-md px-3 py-2 transition-colors duration-150 hover:bg-accent active:bg-accent/80',
+          'group flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-md px-3 py-2 transition-colors duration-150 hover:bg-accent active:bg-accent/80 md:min-h-9',
         )}
         onClick={handleToggle}
         role="button"
@@ -128,52 +139,91 @@ export function TodoItem({ todo, onToggle, onDelete, onEdit }: TodoItemProps) {
           {todo.is_completed && <Check className="h-3 w-3 text-primary-foreground" strokeWidth={3} />}
         </div>
         {isEditing ? (
+          <>
+          {/* Catches the tap that ends editing so it can't toggle another item */}
+          <div
+            className="fixed inset-0 z-20 cursor-default"
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={(e) => { e.stopPropagation(); inputRef.current?.blur() }}
+          />
           <input
             ref={inputRef}
             type="text"
+            aria-label="Edit item"
+            enterKeyHint="done"
             value={editText}
             onChange={(e) => setEditText(e.target.value)}
             onBlur={handleEditSave}
             onKeyDown={handleEditKeyDown}
             onClick={(e) => e.stopPropagation()}
-            className="flex-1 bg-transparent text-sm outline-none border-b border-primary"
+            onPointerDown={(e) => e.stopPropagation()}
+            onTouchStart={(e) => e.stopPropagation()}
+            // 16px text on phones stops iOS zooming in on focus
+            className="relative z-30 min-w-0 flex-1 rounded-none border-b border-primary bg-transparent text-base outline-none md:text-sm"
           />
+          </>
         ) : (
           <span
             className={cn(
               'flex-1 truncate text-sm transition-all duration-200',
               todo.is_completed && 'text-muted-foreground line-through'
             )}
-            onDoubleClick={handleDoubleClick}
           >
             {todo.text}
           </span>
         )}
-        <Button
-          variant="ghost"
-          size="icon"
-          className="hidden h-7 w-7 shrink-0 opacity-0 group-hover:opacity-100 md:inline-flex"
-          onClick={(e) => { e.stopPropagation(); onDelete(todo.id) }}
-        >
-          <Trash2 className="h-3.5 w-3.5 text-muted-foreground" />
-        </Button>
+        {/* Hover devices only; touch devices use the swipe actions */}
+        {!isEditing && (
+          <div className="hidden shrink-0 opacity-0 group-hover:opacity-100 focus-within:opacity-100 [@media(hover:hover)]:flex">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-7 w-7"
+              aria-label="Edit item"
+              onClick={handleEditStart}
+            >
+              <Pencil className="h-3.5 w-3.5 text-muted-foreground" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-7 w-7"
+              aria-label="Delete item"
+              onClick={(e) => { e.stopPropagation(); onDelete(todo.id) }}
+            >
+              <Trash2 className="h-3.5 w-3.5 text-muted-foreground" />
+            </Button>
+          </div>
+        )}
       </div>
 
-      {/* Delete zone — grows from 0 to 80px width on swipe */}
+      {/* Swipe actions — grow from 0 to SWIPE_MAX width */}
       {revealWidth > 0 && (
         <div
-          className="flex shrink-0 items-center justify-center overflow-hidden rounded-r-md bg-destructive"
+          className="flex shrink-0 overflow-hidden rounded-r-md text-xs font-medium"
           style={{
             width: revealWidth,
             transition: isAnimating ? 'width 200ms ease-out' : 'none',
           }}
-          onClick={(e) => {
-            e.stopPropagation()
-            setRevealWidth(0)
-            onDelete(todo.id)
-          }}
         >
-          <Trash2 className="h-5 w-5 shrink-0 text-white" />
+          <button
+            type="button"
+            className="flex min-w-0 flex-1 items-center justify-center overflow-hidden bg-secondary text-secondary-foreground"
+            onClick={handleEditStart}
+          >
+            Edit
+          </button>
+          <button
+            type="button"
+            className="flex min-w-0 flex-1 items-center justify-center overflow-hidden bg-destructive text-white"
+            onClick={(e) => {
+              e.stopPropagation()
+              setRevealWidth(0)
+              onDelete(todo.id)
+            }}
+          >
+            Delete
+          </button>
         </div>
       )}
     </div>

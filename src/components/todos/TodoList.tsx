@@ -28,6 +28,7 @@ import {
   clearCompletedTodos,
   reorderTodos,
   optimisticToggle,
+  optimisticEdit,
   optimisticReorder,
   clearTodos,
 } from '@/store/slices/todosSlice'
@@ -233,8 +234,15 @@ export function TodoList() {
     })
   }
 
-  const handleEdit = (id: string, text: string) => {
-    dispatch(updateTodo({ id, text }))
+  const handleEdit = async (id: string, text: string) => {
+    const previous = todos.find((t) => t.id === id)?.text
+    dispatch(optimisticEdit({ id, text }))
+    try {
+      await dispatch(updateTodo({ id, text })).unwrap()
+    } catch {
+      if (previous !== undefined) dispatch(optimisticEdit({ id, text: previous }))
+      toast.error('Could not save your edit. Please try again.')
+    }
   }
 
   const handleSortChange = (mode: SortMode) => {
@@ -408,10 +416,11 @@ export function TodoList() {
 
       <div
         className="mt-2 flex-1 overflow-auto [-webkit-overflow-scrolling:auto]"
-        onScroll={() => {
-          if (document.activeElement instanceof HTMLElement) {
-            document.activeElement.blur()
-          }
+        // Dismiss the keyboard when the user drags the list. Not onScroll: phones
+        // scroll by themselves when the keyboard opens, which would end an edit.
+        onTouchMove={(e) => {
+          const focused = document.activeElement
+          if (focused instanceof HTMLElement && focused !== e.target) focused.blur()
         }}
       >
         {active.length > 0 && (
