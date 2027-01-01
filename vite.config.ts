@@ -10,12 +10,15 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['vite.svg'],
+      includeAssets: ['icon.svg'],
+      workbox: {
+        globPatterns: ['**/*.{js,css,html}', '**/*-latin-wght-normal-*.woff2'],
+      },
       manifest: {
         name: 'Teenie ToDo',
         short_name: 'Teenie ToDo',
         description: 'A simple, shared todo list with search',
-        theme_color: '#ffffff',
+        theme_color: '#fbda3b',
         background_color: '#ffffff',
         display: 'standalone',
         start_url: '/',

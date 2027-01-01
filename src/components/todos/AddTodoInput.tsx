@@ -61,8 +61,8 @@ export const AddTodoInput = forwardRef<AddTodoInputHandle, AddTodoInputProps>(fu
       <button
         onClick={handleExpand}
         className={cn(
-          'flex w-full items-center gap-2 rounded-md border border-input bg-background px-3 py-2.5 text-sm',
-          'text-muted-foreground hover:border-ring min-h-[44px] transition-colors',
+          'flex w-full items-center gap-2 min-h-11 rounded-md border border-input bg-background px-3 py-2.5 text-left',
+          'text-muted-foreground transition-colors hover:border-ring hover:text-foreground',
         )}
       >
         <Plus className="h-4 w-4" />
@@ -81,12 +81,13 @@ export const AddTodoInput = forwardRef<AddTodoInputHandle, AddTodoInputProps>(fu
           if (e.key === 'Enter') handleSubmit()
           if (e.key === 'Escape') { setExpanded(false); setText('') }
         }}
+        aria-label="New item"
         placeholder="Add an item..."
-        className="flex-1"
+        className="h-11 flex-1"
         enterKeyHint="send"
       />
-      <Button onClick={handleSubmit} size="icon" variant="outline">
-        <Plus className="h-4 w-4" />
+      <Button onClick={handleSubmit} className="h-11 px-5" disabled={!text.trim()}>
+        Add
       </Button>
     </div>
   )

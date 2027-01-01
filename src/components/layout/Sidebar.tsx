@@ -26,24 +26,24 @@ export function Sidebar({ onNavigate }: SidebarProps) {
   }
 
   return (
-    <div className="flex h-full w-64 flex-col border-r bg-sidebar">
-      <div className="hidden md:flex items-center justify-between border-b px-4 py-3">
-        <h2 className="bg-gradient-to-r from-purple-600 via-pink-500 to-sky-500 bg-clip-text text-lg font-semibold text-transparent">Teenie ToDo</h2>
-        <Button variant="ghost" size="icon" onClick={handleSignOut} title="Sign out">
+    <div className="flex h-full w-full flex-col bg-pad md:w-64">
+      <div className="flex items-center justify-between py-3 pl-5 pr-3">
+        <h2 className="font-display text-2xl font-bold">Teenie ToDo</h2>
+        <Button variant="ghost" size="icon" className="hover:bg-foreground/10" onClick={handleSignOut} title="Sign out" aria-label="Sign out">
           <LogOut className="h-4 w-4" />
         </Button>
       </div>
 
-      <nav className="flex-1 overflow-auto p-2">
+      <nav aria-label="Your lists" className="flex-1 overflow-auto py-2 pl-2">
         {listsLoading ? (
           <div className="space-y-2 p-2">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="h-9 animate-pulse rounded-md bg-muted" />
+              <div key={i} className="h-9 animate-pulse rounded-md bg-foreground/10" />
             ))}
           </div>
         ) : lists.length === 0 ? (
-          <div className="px-3 py-8 text-center text-sm text-muted-foreground">
-            No lists yet. Create one below!
+          <div className="px-3 py-4 text-sm">
+            Your lists will show up here.
           </div>
         ) : (
           lists.map((list) => (
@@ -53,45 +53,36 @@ export function Sidebar({ onNavigate }: SidebarProps) {
               onClick={onNavigate}
               className={({ isActive }) =>
                 cn(
-                  'block rounded-md px-3 py-2.5 text-sm transition-colors hover:bg-accent min-h-[44px] flex items-center gap-2',
-                  isActive && 'bg-accent font-medium'
+                  'flex min-h-11 items-center gap-2 rounded-l-md px-3 py-2.5 text-[15px] transition-colors',
+                  isActive ? 'bg-background font-semibold' : 'hover:bg-foreground/10'
                 )
               }
             >
               <span className="flex-1 truncate">{list.name}</span>
               {list.owner_id !== user?.id && (
-                <Users className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                <Users aria-label="Shared with you" className="h-4 w-4 shrink-0" />
               )}
             </NavLink>
           ))
         )}
       </nav>
 
-      <div className="border-t p-2">
+      <div className="border-t border-foreground/15 p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
         <NavLink
           to="/new-list"
           onClick={onNavigate}
-          className="flex items-center gap-2 rounded-md px-3 py-2.5 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground min-h-[44px]"
+          className="flex items-center gap-2 rounded-md min-h-11 px-3 py-2.5 text-[15px] font-semibold transition-colors hover:bg-foreground/10"
         >
           <Plus className="h-4 w-4" />
-          New List
+          New list
         </NavLink>
 
         <div className="mt-2 flex items-center justify-between px-3 py-1">
           {user && (
-            <span className="truncate text-xs text-muted-foreground">
+            <span className="truncate text-xs">
               {user.email}
             </span>
           )}
-          <Button
-            variant="ghost"
-            size="icon"
-            className="ml-2 h-8 w-8 shrink-0 md:hidden"
-            onClick={handleSignOut}
-            title="Sign out"
-          >
-            <LogOut className="h-4 w-4" />
-          </Button>
         </div>
       </div>
     </div>

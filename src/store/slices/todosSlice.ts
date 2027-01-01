@@ -73,6 +73,13 @@ export const clearCompletedTodos = createAsyncThunk(
   }
 )
 
+/** Puts deleted rows back exactly as they were (used by Undo) */
+export const restoreTodos = createAsyncThunk('todos/restoreTodos', async (items: Todo[]) => {
+  const { data, error } = await supabase.from('todos').insert(items).select()
+  if (error) throw error
+  return data as Todo[]
+})
+
 export const updateTodo = createAsyncThunk(
   'todos/updateTodo',
   async ({ id, text }: { id: string; text: string }) => {
@@ -160,6 +167,10 @@ const todosSlice = createSlice({
         if (!state.items.some((t) => t.id === action.payload.id)) {
           state.items.push(action.payload)
         }
+      })
+      .addCase(restoreTodos.fulfilled, (state, action) => {
+        const existing = new Set(state.items.map((t) => t.id))
+        state.items.push(...action.payload.filter((t) => !existing.has(t.id)))
       })
       .addCase(toggleTodo.rejected, (state, action) => {
         // Revert optimistic toggle on failure

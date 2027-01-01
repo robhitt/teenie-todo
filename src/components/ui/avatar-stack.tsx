@@ -11,7 +11,7 @@ export function AvatarStack({ members, max = 5 }: AvatarStackProps) {
   const overflow = members.length - max
 
   return (
-    <div className="flex items-center -space-x-2">
+    <div className="flex items-center -space-x-1">
       {visible.map((member) => (
         <Avatar key={member.id} profile={member} size="sm" />
       ))}

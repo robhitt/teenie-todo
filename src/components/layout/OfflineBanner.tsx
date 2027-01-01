@@ -20,9 +20,9 @@ export function OfflineBanner() {
   if (!isOffline) return null
 
   return (
-    <div className="flex items-center justify-center gap-2 bg-yellow-50 px-4 py-2 text-sm text-yellow-800">
+    <div role="status" className="flex items-center justify-center gap-2 bg-foreground px-4 py-2 text-sm text-background">
       <WifiOff className="h-4 w-4" />
-      You're offline. Changes will sync when you reconnect.
+      You’re offline. Changes won’t save until you reconnect.
     </div>
   )
 }

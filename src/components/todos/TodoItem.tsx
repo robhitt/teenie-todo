@@ -127,7 +127,7 @@ export function TodoItem({ todo, isNew = false, onToggle, onDelete, onEdit }: To
   return (
     <div
       ref={rowRef}
-      className={cn('flex rounded-md transition-colors duration-700', isNew && 'bg-blue-100')}
+      className={cn('flex border-b transition-colors duration-700', isNew && 'bg-highlighter/70')}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
@@ -136,23 +136,28 @@ export function TodoItem({ todo, isNew = false, onToggle, onDelete, onEdit }: To
       {/* Content area — stays in place, shrinks from right when swiping */}
       <div
         className={cn(
-          'group flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-md px-3 py-2 transition-colors duration-150 hover:bg-accent active:bg-accent/80 md:min-h-9',
+          'group flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-6 py-1.5 pl-3 pr-2 transition-colors duration-150',
+          '[@media(hover:hover)]:hover:bg-primary/5 active:bg-primary/10',
         )}
         onClick={handleToggle}
-        role="button"
       >
-        <div
+        <button
+          type="button"
+          role="checkbox"
+          aria-checked={todo.is_completed}
+          aria-label={todo.text}
           className={cn(
-            'flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-all duration-150',
+            'flex h-5 w-5 shrink-0 items-center justify-center rounded-[5px] border-2 transition-all duration-150',
+            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
             'active:scale-90',
             todo.is_completed
               ? 'border-primary bg-primary'
-              : 'border-muted-foreground/40 bg-transparent'
+              : 'border-foreground/45 bg-transparent'
           )}
           onClick={(e) => { e.stopPropagation(); handleToggle() }}
         >
-          {todo.is_completed && <Check className="h-3 w-3 text-primary-foreground" strokeWidth={3} />}
-        </div>
+          {todo.is_completed && <Check className="h-3.5 w-3.5 text-primary-foreground" strokeWidth={3.5} />}
+        </button>
         {isEditing ? (
           <>
           {/* Catches the tap that ends editing so it can't toggle another item */}
@@ -174,14 +179,15 @@ export function TodoItem({ todo, isNew = false, onToggle, onDelete, onEdit }: To
             onPointerDown={(e) => e.stopPropagation()}
             onTouchStart={(e) => e.stopPropagation()}
             // 16px text on phones stops iOS zooming in on focus
-            className="relative z-30 min-w-0 flex-1 rounded-none border-b border-primary bg-transparent text-base outline-none md:text-sm"
+            className="relative z-30 min-w-0 flex-1 rounded-none border-b-2 border-primary bg-transparent text-base outline-none md:text-[15px]"
           />
           </>
         ) : (
           <span
             className={cn(
-              'flex-1 truncate text-sm transition-all duration-200',
-              todo.is_completed && 'text-muted-foreground line-through'
+              // Long items wrap so they can always be read in full
+              'min-w-0 flex-1 text-base leading-snug [overflow-wrap:anywhere] md:text-[15px]',
+              todo.is_completed && 'text-muted-foreground line-through decoration-primary/60 decoration-[1.5px]'
             )}
           >
             {todo.text}
@@ -193,7 +199,7 @@ export function TodoItem({ todo, isNew = false, onToggle, onDelete, onEdit }: To
             <Button
               variant="ghost"
               size="icon"
-              className="h-7 w-7 text-muted-foreground hover:bg-blue-100 hover:text-blue-700"
+              className="h-7 w-7 text-muted-foreground hover:bg-primary/15 hover:text-primary"
               aria-label="Edit item"
               title="Edit"
               onClick={handleEditStart}
@@ -203,7 +209,7 @@ export function TodoItem({ todo, isNew = false, onToggle, onDelete, onEdit }: To
             <Button
               variant="ghost"
               size="icon"
-              className="h-7 w-7 text-muted-foreground hover:bg-red-100 hover:text-destructive"
+              className="h-7 w-7 text-muted-foreground hover:bg-destructive/15 hover:text-destructive"
               aria-label="Delete item"
               title="Delete"
               onClick={(e) => { e.stopPropagation(); onDelete(todo.id) }}
@@ -217,7 +223,7 @@ export function TodoItem({ todo, isNew = false, onToggle, onDelete, onEdit }: To
       {/* Swipe actions — grow from 0 to SWIPE_MAX width */}
       {revealWidth > 0 && (
         <div
-          className="flex shrink-0 overflow-hidden rounded-r-md text-xs font-medium"
+          className="flex shrink-0 overflow-hidden text-sm font-semibold"
           style={{
             width: revealWidth,
             transition: isAnimating ? 'width 200ms ease-out' : 'none',
@@ -225,7 +231,7 @@ export function TodoItem({ todo, isNew = false, onToggle, onDelete, onEdit }: To
         >
           <button
             type="button"
-            className="flex min-w-0 flex-1 items-center justify-center overflow-hidden bg-secondary text-secondary-foreground"
+            className="flex min-w-0 flex-1 items-center justify-center overflow-hidden bg-pad text-foreground"
             onClick={handleEditStart}
           >
             Edit

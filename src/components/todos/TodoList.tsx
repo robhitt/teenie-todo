@@ -26,6 +26,7 @@ import {
   deleteTodo,
   updateTodo,
   clearCompletedTodos,
+  restoreTodos,
   reorderTodos,
   optimisticToggle,
   optimisticEdit,
@@ -75,7 +76,6 @@ function SortableTodoItem({
   onEdit: (id: string, text: string) => void
 }) {
   const {
-    attributes,
     listeners,
     setNodeRef,
     transform,
@@ -90,7 +90,7 @@ function SortableTodoItem({
   }
 
   return (
-    <div ref={setNodeRef} style={style} {...attributes} {...listeners}>
+    <div ref={setNodeRef} style={style} {...listeners}>
       <TodoItem
         todo={todo}
         isNew={isNew}
@@ -184,12 +184,14 @@ export function TodoList() {
       const frame = () => {
         confetti({
           particleCount: 3,
+          colors: ['#fbda3b', '#2b45d8', '#ee7486'],
           angle: 60,
           spread: 55,
           origin: { x: 0, y: 0.7 },
         })
         confetti({
           particleCount: 3,
+          colors: ['#fbda3b', '#2b45d8', '#ee7486'],
           angle: 120,
           spread: 55,
           origin: { x: 1, y: 0.7 },
@@ -224,7 +226,8 @@ export function TodoList() {
   const handleToggle = (id: string, isCompleted: boolean) => {
     dispatch(optimisticToggle(id))
     dispatch(toggleTodo({ id, isCompleted }))
-    toast(isCompleted ? 'Item completed' : 'Item uncompleted', {
+    toast(isCompleted ? 'Checked off' : 'Back on the list', {
+      id: 'toggle', // replace the last one rather than stacking while shopping
       action: {
         label: 'Undo',
         onClick: () => {
@@ -235,19 +238,26 @@ export function TodoList() {
     })
   }
 
-  const handleDelete = (id: string) => {
-    const todo = todos.find((t) => t.id === id)
-    dispatch(deleteTodo(id))
-    toast('Item deleted', {
+  const offerUndo = (message: string, removed: Todo[], removal: Promise<unknown>) => {
+    toast(message, {
       action: {
         label: 'Undo',
-        onClick: () => {
-          if (todo && listId) {
-            dispatch(addTodo({ listId, text: todo.text }))
+        onClick: async () => {
+          try {
+            await removal // the rows must be gone before they can be put back
+            await dispatch(restoreTodos(removed)).unwrap()
+          } catch {
+            toast.error('Could not undo. Please try again.')
           }
         },
       },
     })
+  }
+
+  const handleDelete = (id: string) => {
+    const todo = todos.find((t) => t.id === id)
+    if (!todo) return
+    offerUndo(`Deleted “${todo.text}”`, [todo], dispatch(deleteTodo(id)))
   }
 
   const handleEdit = async (id: string, text: string) => {
@@ -268,10 +278,13 @@ export function TodoList() {
   }
 
   const handleClearCompleted = () => {
-    if (listId) {
-      dispatch(clearCompletedTodos(listId))
-      toast('Completed items cleared')
-    }
+    if (!listId) return
+    const cleared = todos.filter((t) => t.is_completed)
+    offerUndo(
+      `Cleared ${cleared.length} finished ${cleared.length === 1 ? 'item' : 'items'}`,
+      cleared,
+      dispatch(clearCompletedTodos(listId)),
+    )
   }
 
   const handleDragEnd = (event: DragEndEvent) => {
@@ -331,31 +344,40 @@ export function TodoList() {
   }
 
   return (
-    <div className="relative mx-auto flex h-full max-w-2xl flex-col p-4">
-      <div className="mb-4 flex items-center gap-2">
+    <div className="relative mx-auto flex h-full max-w-2xl flex-col px-4 pt-4 md:pt-8">
+      <div className="mb-1 flex items-center gap-2">
         {isRenaming ? (
           <form onSubmit={(e) => { e.preventDefault(); handleRename() }} className="flex flex-1 gap-2">
             <Input
               value={renameName}
               onChange={(e) => setRenameName(e.target.value)}
               autoFocus
-              className="text-2xl font-bold"
+              aria-label="List name"
+              className="h-11 font-display text-xl font-bold md:text-xl"
             />
             <Button type="submit" size="sm">Save</Button>
             <Button type="button" variant="ghost" size="sm" onClick={() => setIsRenaming(false)}>Cancel</Button>
           </form>
         ) : (
           <>
-            <h1 className="flex-1 text-2xl font-bold">{currentList?.name ?? 'List'}</h1>
+            <div className="min-w-0 flex-1">
+              <h1 className="font-display text-3xl font-bold leading-tight [overflow-wrap:anywhere] md:text-4xl">{currentList?.name ?? 'List'}</h1>
+              {todos.length > 0 && (
+                <p className="mt-0.5 text-sm text-muted-foreground">
+                  {allActiveCount === 0 ? 'All done' : `${allActiveCount} to go`}
+                  {allActiveCount > 0 && allCompletedCount > 0 && `, ${allCompletedCount} done`}
+                </p>
+              )}
+            </div>
             {members.length > 1 && <AvatarStack members={members} />}
             <div className="relative">
-              <Button variant="ghost" size="icon" onClick={() => { setShowMenu(!showMenu); setShowSortMenu(false) }}>
+              <Button variant="ghost" size="icon" className="h-11 w-11 md:h-9 md:w-9" aria-label="List options" aria-expanded={showMenu} onClick={() => { setShowMenu(!showMenu); setShowSortMenu(false) }}>
                 <MoreHorizontal className="h-4 w-4" />
               </Button>
               {showMenu && (
                 <>
                 <div className="fixed inset-0 z-[5]" onClick={() => setShowMenu(false)} />
-                <div className="absolute right-0 z-10 mt-1 w-48 rounded-md border bg-popover py-1 shadow-md">
+                <div className="absolute right-0 z-10 mt-1 w-48 rounded-md border bg-popover py-1 shadow-lg shadow-foreground/10">
                   <button
                     className="flex w-full items-center gap-2 px-3 py-2.5 text-sm hover:bg-accent min-h-[44px]"
                     onClick={() => { setShowShare(true); setShowMenu(false) }}
@@ -372,7 +394,7 @@ export function TodoList() {
                     className="flex w-full items-center gap-2 px-3 py-2.5 text-sm text-destructive hover:bg-accent min-h-[44px]"
                     onClick={() => { handleDeleteList(); setShowMenu(false) }}
                   >
-                    <Trash2 className="h-4 w-4" /> Delete List
+                    <Trash2 className="h-4 w-4" /> Delete list
                   </button>
                 </div>
                 </>
@@ -384,29 +406,31 @@ export function TodoList() {
 
       {listId && <ShareListDialog listId={listId} isOpen={showShare} onClose={() => setShowShare(false)} />}
 
-      <div className="flex items-center gap-2">
+      <div className="-ml-2 flex items-center gap-2 pb-1 md:-ml-1">
         <SearchBar value={query} onChange={setQuery} />
         <div className="ml-auto flex shrink-0 items-center gap-2">
         <div className="relative">
           <Button
             variant="ghost"
             size="sm"
-            className="h-7 gap-1.5 px-2 text-xs text-muted-foreground"
+            className="h-11 gap-1.5 px-2 text-sm text-muted-foreground md:h-9"
+            aria-label={`Sort: ${SORT_LABELS[sortMode]}`}
+            aria-expanded={showSortMenu}
             onClick={() => { setShowSortMenu(!showSortMenu); setShowMenu(false) }}
           >
-            <ArrowUpDown className="h-3 w-3" />
+            <ArrowUpDown />
             {SORT_LABELS[sortMode]}
           </Button>
           {showSortMenu && (
             <>
             <div className="fixed inset-0 z-[5]" onClick={() => setShowSortMenu(false)} />
-            <div className="absolute left-0 right-auto z-10 mt-1 w-36 rounded-md border bg-popover py-1 shadow-md sm:left-auto sm:right-0">
+            <div className="absolute left-0 right-auto z-10 mt-1 w-36 rounded-md border bg-popover py-1 shadow-lg shadow-foreground/10 sm:left-auto sm:right-0">
               {(Object.keys(SORT_LABELS) as SortMode[]).map((mode) => (
                 <button
                   key={mode}
                   className={cn(
-                    'flex w-full items-center px-3 py-1.5 text-sm hover:bg-accent',
-                    mode === sortMode && 'font-medium text-primary'
+                    'flex min-h-11 w-full items-center px-3 text-sm hover:bg-accent',
+                    mode === sortMode && 'font-semibold text-primary'
                   )}
                   onClick={() => handleSortChange(mode)}
                 >
@@ -421,7 +445,8 @@ export function TodoList() {
           <Button
             variant="ghost"
             size="icon"
-            className="h-8 w-8 text-muted-foreground"
+            className="h-11 w-11 text-muted-foreground md:h-9 md:w-9"
+            aria-label="Add item"
             onClick={() => addInputRef.current?.expand()}
           >
             <Plus className="h-4 w-4" />
@@ -431,7 +456,7 @@ export function TodoList() {
       </div>
 
       <div
-        className="mt-2 flex-1 overflow-auto [-webkit-overflow-scrolling:auto]"
+        className="paper-margin flex flex-1 flex-col overflow-auto border-t [-webkit-overflow-scrolling:auto]"
         // Dismiss the keyboard when the user drags the list. Not onScroll: phones
         // scroll by themselves when the keyboard opens, which would end an edit.
         onTouchMove={(e) => {
@@ -440,7 +465,7 @@ export function TodoList() {
         }}
       >
         {active.length > 0 && (
-          <div className="mb-4">
+          <div>
             {sortMode === 'manual' ? (
               <DndContext
                 sensors={sensors}
@@ -481,14 +506,14 @@ export function TodoList() {
         {completed.length > 0 && (
           <div>
             {active.length > 0 && (
-              <div className="mb-2 flex items-center gap-2 border-t pt-2">
-                <span className="flex-1 text-xs font-medium text-muted-foreground">
-                  Completed ({completed.length})
+              <div className="flex h-[45px] items-center gap-2 border-b pl-14">
+                <span className="flex-1 text-sm font-semibold text-muted-foreground">
+                  Done ({completed.length})
                 </span>
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="h-6 px-2 text-xs text-muted-foreground"
+                  className="h-10 px-3 text-sm text-primary"
                   onClick={handleClearCompleted}
                 >
                   Clear
@@ -508,21 +533,21 @@ export function TodoList() {
         )}
 
         {showCelebration && active.length === 0 && completed.length > 0 && (
-          <div className="mb-4 rounded-lg bg-green-50 p-4 text-center">
-            <p className="text-lg font-semibold text-green-800">All done!</p>
-            <p className="text-sm text-green-600">Every item on this list is complete</p>
-          </div>
+          <p role="status" className="border-b bg-highlighter py-3 pl-14 font-display text-xl font-bold">
+            That’s everything!
+          </p>
         )}
 
         {active.length === 0 && completed.length === 0 && (
-          <div className="py-8 text-center text-muted-foreground">
-            {query ? 'No items match your search' : 'No items yet. Add one below!'}
-          </div>
+          <p className="flex min-h-[45px] items-center border-b pl-14 pr-2 text-muted-foreground">
+            {query ? `Nothing here matches “${query}”` : 'Nothing on this list yet'}
+          </p>
         )}
+        <div aria-hidden="true" className="paper-rules min-h-11 flex-1" />
       </div>
 
       {!query && (
-        <div className="sticky bottom-0 -mx-4 border-t border-border/50 bg-background/60 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-lg">
+        <div className="-mx-4 border-t bg-background px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <AddTodoInput ref={addInputRef} onAdd={handleAdd} />
         </div>
       )}

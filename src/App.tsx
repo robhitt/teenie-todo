@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Provider } from 'react-redux'
-import { BrowserRouter, Routes, Route, useNavigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Link, useNavigate } from 'react-router-dom'
+import { buttonVariants } from '@/components/ui/button'
 import { Toaster } from 'sonner'
 import { store } from '@/store/store'
 import { useAppSelector } from '@/store/hooks'
@@ -18,14 +19,19 @@ function HomeRedirect() {
   useEffect(() => {
     if (loading) return
     const lastListId = localStorage.getItem('lastListId')
-    if (lastListId && lists.some((l) => l.id === lastListId)) {
-      navigate(`/list/${lastListId}`, { replace: true })
-    }
+    const target = lists.find((l) => l.id === lastListId) ?? lists[0]
+    if (target) navigate(`/list/${target.id}`, { replace: true })
   }, [lists, loading, navigate])
 
+  if (loading || lists.length > 0) return null
+
   return (
-    <div className="flex h-full items-center justify-center text-muted-foreground">
-      Select a list or create a new one
+    <div className="mx-auto max-w-md px-6 py-16">
+      <h1 className="font-display text-3xl font-bold">Start your first list</h1>
+      <p className="mb-6 mt-2 text-muted-foreground">
+        Groceries, errands, a packing list. You can share it once it’s made.
+      </p>
+      <Link to="/new-list" className={buttonVariants({ size: 'lg' })}>New list</Link>
     </div>
   )
 }
@@ -52,7 +58,17 @@ function App() {
           />
         </Routes>
       </BrowserRouter>
-      <Toaster position="bottom-center" duration={4000} />
+      <Toaster
+        position="bottom-center"
+        duration={4000}
+        // Sit above the add-item bar instead of covering it
+        offset={{ bottom: 88 }}
+        mobileOffset={{ bottom: 'calc(84px + env(safe-area-inset-bottom))' }}
+        toastOptions={{
+          style: { background: 'var(--color-foreground)', color: 'var(--color-background)', border: 'none', fontFamily: 'var(--font-sans)' },
+          actionButtonStyle: { background: 'var(--color-pad)', color: 'var(--color-foreground)', fontWeight: 600, height: 36, padding: '0 14px' },
+        }}
+      />
     </Provider>
   )
 }

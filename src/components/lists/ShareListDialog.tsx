@@ -73,7 +73,7 @@ function InviteLinkSection({ listId, links, onLinksChange }: { listId: string; l
     <div className="mb-4">
       <Button
         variant="outline"
-        className="w-full"
+        className="h-11 w-full"
         onClick={handleCopyLink}
         disabled={loading}
       >
@@ -83,7 +83,7 @@ function InviteLinkSection({ listId, links, onLinksChange }: { listId: string; l
           <><Link2 className="mr-2 h-4 w-4" /> Copy invite link</>
         )}
       </Button>
-      <p className="mt-1 text-xs text-muted-foreground">Single-use link. Expires in 7 days.</p>
+      <p className="mt-1 text-xs text-muted-foreground">Each link works once and lasts 7 days.</p>
 
       {links.length > 0 && (
         <div className="mt-3 space-y-1.5">
@@ -100,7 +100,7 @@ function InviteLinkSection({ listId, links, onLinksChange }: { listId: string; l
               <span className="truncate font-mono text-xs text-muted-foreground">
                 ...{link.token.slice(-8)}
               </span>
-              <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => handleRevoke(link.id)}>
+              <Button variant="ghost" size="icon" className="-mr-2 h-10 w-10" aria-label="Revoke this link" onClick={() => handleRevoke(link.id)}>
                 <X className="h-3 w-3" />
               </Button>
             </div>
@@ -123,6 +123,15 @@ export function ShareListDialog({ listId, isOpen, onClose }: ShareListDialogProp
       loadInviteLinks()
     }
   }, [isOpen, listId])
+
+  useEffect(() => {
+    if (!isOpen) return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [isOpen, onClose])
 
   const loadInviteLinks = async () => {
     const { data } = await supabase
@@ -194,39 +203,42 @@ export function ShareListDialog({ listId, isOpen, onClose }: ShareListDialogProp
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onClick={onClose}>
-      <div className="mx-4 w-full max-w-md rounded-lg bg-background p-6 shadow-lg" onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-foreground/50 sm:items-center" onClick={onClose}>
+      <div role="dialog" aria-modal="true" aria-labelledby="share-title" className="max-h-[90dvh] w-full max-w-md overflow-auto rounded-t-xl bg-background p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:mx-4 sm:rounded-xl" onClick={(e) => e.stopPropagation()}>
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold">Share List</h2>
-          <Button variant="ghost" size="icon" onClick={onClose}>
+          <h2 id="share-title" className="font-display text-2xl font-bold">Share this list</h2>
+          <Button variant="ghost" size="icon" className="-mr-2 h-11 w-11" aria-label="Close" onClick={onClose}>
             <X className="h-4 w-4" />
           </Button>
         </div>
 
-        <div className="mb-4 flex gap-2">
+        <div className="mb-3 flex gap-2">
           <Input
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleShare()}
+            type="email"
+            autoCapitalize="none"
+            aria-label="Email address"
             placeholder="Email address"
-            className="flex-1"
+            className="h-11 flex-1"
           />
-          <Button onClick={handleShare} size="icon">
-            <UserPlus className="h-4 w-4" />
+          <Button onClick={handleShare} className="h-11 px-4">
+            <UserPlus /> Share
           </Button>
         </div>
 
-        <InviteLinkSection listId={listId} links={inviteLinks} onLinksChange={loadInviteLinks} />
+        {error && <p role="alert" className="mb-3 text-sm text-destructive">{error}</p>}
 
-        {error && <p className="mb-3 text-sm text-destructive">{error}</p>}
+        <InviteLinkSection listId={listId} links={inviteLinks} onLinksChange={loadInviteLinks} />
 
         {shares.length > 0 && (
           <div className="space-y-2">
             <p className="text-xs font-medium text-muted-foreground">Shared with</p>
             {shares.map((share) => (
               <div key={share.id} className="flex items-center justify-between rounded-md bg-muted px-3 py-2">
-                <span className="text-sm">{share.profile?.email ?? share.shared_with_id}</span>
-                <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleRemove(share.id)}>
+                <span className="min-w-0 truncate text-sm">{share.profile?.email ?? share.shared_with_id}</span>
+                <Button variant="ghost" size="icon" className="-mr-2 h-10 w-10" aria-label={`Remove ${share.profile?.email ?? 'this person'}`} onClick={() => handleRemove(share.id)}>
                   <X className="h-3 w-3" />
                 </Button>
               </div>

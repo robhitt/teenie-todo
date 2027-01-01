@@ -45,7 +45,8 @@ export function SearchBar({ value, onChange }: SearchBarProps) {
       <Button
         variant="ghost"
         size="icon"
-        className="h-8 w-8 text-muted-foreground"
+        className="h-11 w-11 text-muted-foreground md:h-9 md:w-9"
+        aria-label="Search this list"
         onClick={() => setIsExpanded(true)}
       >
         <Search className="h-4 w-4" />
@@ -61,14 +62,16 @@ export function SearchBar({ value, onChange }: SearchBarProps) {
         value={local}
         onChange={(e) => setLocal(e.target.value)}
         onBlur={handleBlur}
-        placeholder="Search items..."
-        className="pl-9 pr-9 text-base"
+        aria-label="Search this list"
+        placeholder="Search this list"
+        className="h-11 pl-9 pr-11 md:h-9"
       />
       {local && (
         <Button
           variant="ghost"
           size="icon"
-          className="absolute right-1 top-1/2 h-7 w-7 -translate-y-1/2"
+          className="absolute right-0 top-1/2 h-11 w-11 -translate-y-1/2 md:h-9 md:w-9"
+          aria-label="Clear search"
           onMouseDown={(e) => e.preventDefault()}
           onClick={handleClear}
         >

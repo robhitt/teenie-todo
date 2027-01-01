@@ -25,20 +25,22 @@ export function CreateListPage() {
   }
 
   return (
-    <div className="mx-auto max-w-md p-8">
-      <h1 className="mb-6 text-2xl font-bold">New List</h1>
+    <div className="mx-auto max-w-md px-6 py-10">
+      <h1 className="mb-6 font-display text-3xl font-bold">New list</h1>
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <Input
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="List name (e.g., Groceries)"
+          aria-label="List name"
+          placeholder="Groceries"
+          className="h-11"
           autoFocus
         />
         <div className="flex gap-2">
-          <Button type="submit" disabled={!name.trim()}>
-            Create List
+          <Button type="submit" size="lg" disabled={!name.trim()}>
+            Create list
           </Button>
-          <Button type="button" variant="outline" onClick={() => navigate('/')}>
+          <Button type="button" size="lg" variant="ghost" onClick={() => navigate('/')}>
             Cancel
           </Button>
         </div>
