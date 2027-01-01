@@ -44,7 +44,7 @@ Environment variables in `.env.local`: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_
 - **Fuzzy search**: `useSearch` hook wraps Fuse.js (threshold 0.4, ignoreLocation). AddTodoInput hidden while searching.
 - **RLS recursion fix**: `list_shares` policies use `SECURITY DEFINER` helper functions (`is_list_owner`, `has_list_access`) to avoid infinite recursion between `lists` and `list_shares` policies.
 - **Auto-triggers**: `handle_new_user()` creates profile on signup, `set_list_owner()` sets owner_id on list insert, `update_updated_at()` maintains timestamps.
-- **Sharing**: Lookup by email against `profiles` table — invitee must have signed in at least once.
+- **Sharing**: Lookup by exact email via the `find_user_id_by_email` RPC — invitee must have signed in at least once. Users can only read profiles of people they share a list with (`shares_list_with`).
 - **Class merging**: Use `cn()` from `@/lib/utils` for conditional Tailwind classes.
 
 ## Database Tables

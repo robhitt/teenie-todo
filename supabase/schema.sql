@@ -154,6 +154,41 @@ begin
 end;
 $$ language plpgsql security definer set search_path = public, pg_temp;
 
+-- Exact-email lookup for the share dialog.
+-- Reads auth.users rather than profiles because users can edit their own
+-- profile row, so profiles.email can't be trusted to identify someone.
+create or replace function public.find_user_id_by_email(p_email text)
+returns uuid as $$
+  select id from auth.users
+  where lower(email) = lower(trim(p_email))
+  limit 1;
+$$ language sql security definer stable set search_path = public, pg_temp;
+
+-- True when the caller and p_user_id both belong to at least one list
+create or replace function public.shares_list_with(p_user_id uuid)
+returns boolean as $$
+  with members as (
+    select id as list_id, owner_id as user_id from public.lists
+    union all
+    select list_id, shared_with_id from public.list_shares
+  )
+  select exists (
+    select 1
+    from members mine
+    join members theirs on theirs.list_id = mine.list_id
+    where mine.user_id = auth.uid() and theirs.user_id = p_user_id
+  );
+$$ language sql security definer stable set search_path = public, pg_temp;
+
+-- Only signed-in users can accept invites; handle_new_user is trigger-only
+revoke execute on function public.accept_invite(text) from public, anon;
+grant execute on function public.accept_invite(text) to authenticated;
+revoke execute on function public.handle_new_user() from public, anon, authenticated;
+revoke execute on function public.find_user_id_by_email(text) from public, anon;
+grant execute on function public.find_user_id_by_email(text) to authenticated;
+revoke execute on function public.shares_list_with(uuid) from public, anon;
+grant execute on function public.shares_list_with(uuid) to authenticated;
+
 -- ============ RLS Policies ============
 
 alter table profiles enable row level security;
@@ -162,8 +197,10 @@ alter table list_shares enable row level security;
 alter table todos enable row level security;
 alter table invite_links enable row level security;
 
--- Profiles: signed-in users can read all profiles (for sharing lookup), update own
-create policy "profiles_select" on profiles for select to authenticated using (true);
+-- Profiles: read own and those of people you share a list with, update own
+create policy "profiles_select" on profiles for select to authenticated using (
+  id = auth.uid() or public.shares_list_with(id)
+);
 create policy "profiles_update" on profiles for update using (id = auth.uid());
 
 -- Lists: owner or shared user can see (via helper function)

@@ -157,20 +157,23 @@ export function ShareListDialog({ listId, isOpen, onClose }: ShareListDialogProp
     const trimmed = email.trim().toLowerCase()
     if (!trimmed) return
 
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('id')
-      .eq('email', trimmed)
-      .single()
+    const { data: userId, error: lookupError } = await supabase.rpc('find_user_id_by_email', {
+      p_email: trimmed,
+    })
 
-    if (!profile) {
+    if (lookupError) {
+      setError('Could not look up that email. Please try again.')
+      return
+    }
+
+    if (!userId) {
       setError('User not found. They need to sign in first.')
       return
     }
 
     const { error: shareError } = await supabase
       .from('list_shares')
-      .insert({ list_id: listId, shared_with_id: profile.id })
+      .insert({ list_id: listId, shared_with_id: userId })
 
     if (shareError) {
       setError(shareError.code === '23505' ? 'Already shared with this user' : shareError.message)

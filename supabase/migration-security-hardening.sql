@@ -20,3 +20,10 @@ alter function public.is_list_owner(uuid) set search_path = public, pg_temp;
 alter function public.has_list_access(uuid) set search_path = public, pg_temp;
 alter function public.update_updated_at() set search_path = public, pg_temp;
 alter function public.set_list_owner() set search_path = public, pg_temp;
+
+-- Only signed-in users can accept invites; handle_new_user is trigger-only.
+-- is_list_owner / has_list_access stay callable because RLS policies use them
+-- (including for the signed-out api/keepalive query).
+revoke execute on function public.accept_invite(text) from public, anon;
+grant execute on function public.accept_invite(text) to authenticated;
+revoke execute on function public.handle_new_user() from public, anon, authenticated;
