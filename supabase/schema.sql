@@ -20,7 +20,7 @@ begin
   );
   return new;
 end;
-$$ language plpgsql security definer;
+$$ language plpgsql security definer set search_path = public, pg_temp;
 
 create or replace trigger on_auth_user_created
   after insert on auth.users
@@ -73,7 +73,7 @@ begin
   new.owner_id := coalesce(new.owner_id, auth.uid());
   return new;
 end;
-$$ language plpgsql;
+$$ language plpgsql set search_path = public, pg_temp;
 
 create or replace trigger set_list_owner_trigger
   before insert on lists
@@ -86,7 +86,7 @@ begin
   new.updated_at := now();
   return new;
 end;
-$$ language plpgsql;
+$$ language plpgsql set search_path = public, pg_temp;
 
 create or replace trigger lists_updated_at
   before update on lists
@@ -105,7 +105,7 @@ returns boolean as $$
     select 1 from public.lists
     where id = p_list_id and owner_id = auth.uid()
   );
-$$ language sql security definer stable;
+$$ language sql security definer stable set search_path = public, pg_temp;
 
 create or replace function public.has_list_access(p_list_id uuid)
 returns boolean as $$
@@ -117,7 +117,7 @@ returns boolean as $$
     select 1 from public.list_shares
     where list_id = p_list_id and shared_with_id = auth.uid()
   );
-$$ language sql security definer stable;
+$$ language sql security definer stable set search_path = public, pg_temp;
 
 -- Accept invite link RPC (SECURITY DEFINER to bypass RLS)
 -- One-time use: deletes the invite link after acceptance
@@ -152,7 +152,7 @@ begin
 
   return v_list_id;
 end;
-$$ language plpgsql security definer;
+$$ language plpgsql security definer set search_path = public, pg_temp;
 
 -- ============ RLS Policies ============
 
@@ -162,15 +162,15 @@ alter table list_shares enable row level security;
 alter table todos enable row level security;
 alter table invite_links enable row level security;
 
--- Profiles: users can read all profiles (for sharing lookup), update own
-create policy "profiles_select" on profiles for select using (true);
+-- Profiles: signed-in users can read all profiles (for sharing lookup), update own
+create policy "profiles_select" on profiles for select to authenticated using (true);
 create policy "profiles_update" on profiles for update using (id = auth.uid());
 
 -- Lists: owner or shared user can see (via helper function)
 create policy "lists_select" on lists for select using (
   owner_id = auth.uid() or public.has_list_access(id)
 );
-create policy "lists_insert" on lists for insert with check (true);
+create policy "lists_insert" on lists for insert to authenticated with check (owner_id = auth.uid());
 create policy "lists_update" on lists for update using (public.is_list_owner(id));
 create policy "lists_delete" on lists for delete using (public.is_list_owner(id));
 
