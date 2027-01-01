@@ -156,7 +156,10 @@ const todosSlice = createSlice({
         state.error = action.error.message ?? 'Failed to fetch todos'
       })
       .addCase(addTodo.fulfilled, (state, action) => {
-        state.items.push(action.payload)
+        // Realtime may have delivered this row already
+        if (!state.items.some((t) => t.id === action.payload.id)) {
+          state.items.push(action.payload)
+        }
       })
       .addCase(toggleTodo.rejected, (state, action) => {
         // Revert optimistic toggle on failure

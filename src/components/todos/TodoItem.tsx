@@ -6,6 +6,8 @@ import type { Todo } from '@/types/database'
 
 interface TodoItemProps {
   todo: Todo
+  /** Just added by this user: scroll to it and highlight it briefly */
+  isNew?: boolean
   onToggle: (id: string, isCompleted: boolean) => void
   onDelete: (id: string) => void
   onEdit: (id: string, text: string) => void
@@ -14,10 +16,11 @@ interface TodoItemProps {
 const SWIPE_MAX = 144 // two 72px buttons: Edit + Delete
 const SWIPE_THRESHOLD = 50
 
-export function TodoItem({ todo, onToggle, onDelete, onEdit }: TodoItemProps) {
+export function TodoItem({ todo, isNew = false, onToggle, onDelete, onEdit }: TodoItemProps) {
   const [isEditing, setIsEditing] = useState(false)
   const [editText, setEditText] = useState(todo.text)
   const inputRef = useRef<HTMLInputElement>(null)
+  const rowRef = useRef<HTMLDivElement>(null)
 
   // revealWidth: 0 (closed) to SWIPE_MAX (fully open)
   const [revealWidth, setRevealWidth] = useState(0)
@@ -32,6 +35,17 @@ export function TodoItem({ todo, onToggle, onDelete, onEdit }: TodoItemProps) {
       inputRef.current?.select()
     }
   }, [isEditing])
+
+  useEffect(() => {
+    if (!isNew) return
+    // Wait for the phone keyboard to finish closing before scrolling
+    const timer = setTimeout(() => {
+      window.scrollTo(0, 0) // iOS can leave the page shifted up by the keyboard
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      rowRef.current?.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' })
+    }, 300)
+    return () => clearTimeout(timer)
+  }, [isNew])
 
   const handleToggle = () => {
     if (isEditing || swiping.current) return
@@ -112,7 +126,8 @@ export function TodoItem({ todo, onToggle, onDelete, onEdit }: TodoItemProps) {
 
   return (
     <div
-      className="flex"
+      ref={rowRef}
+      className={cn('flex rounded-md transition-colors duration-700', isNew && 'bg-blue-100')}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}

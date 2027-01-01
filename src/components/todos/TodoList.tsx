@@ -63,11 +63,13 @@ function getSortMode(listId: string | undefined): SortMode {
 
 function SortableTodoItem({
   todo,
+  isNew,
   onToggle,
   onDelete,
   onEdit,
 }: {
   todo: Todo
+  isNew: boolean
   onToggle: (id: string, isCompleted: boolean) => void
   onDelete: (id: string) => void
   onEdit: (id: string, text: string) => void
@@ -91,6 +93,7 @@ function SortableTodoItem({
     <div ref={setNodeRef} style={style} {...attributes} {...listeners}>
       <TodoItem
         todo={todo}
+        isNew={isNew}
         onToggle={onToggle}
         onDelete={onDelete}
         onEdit={onEdit}
@@ -116,6 +119,8 @@ export function TodoList() {
   const [showShare, setShowShare] = useState(false)
   const [sortMode, setSortMode] = useState<SortMode>(() => getSortMode(listId))
   const [showSortMenu, setShowSortMenu] = useState(false)
+
+  const [newTodoId, setNewTodoId] = useState<string | null>(null)
 
   const addInputRef = useRef<AddTodoInputHandle>(null)
   const members = useListMembers(listId)
@@ -147,6 +152,12 @@ export function TodoList() {
       dispatch(clearTodos())
     }
   }, [dispatch, listId])
+
+  useEffect(() => {
+    if (!newTodoId) return
+    const timer = setTimeout(() => setNewTodoId(null), 2500)
+    return () => clearTimeout(timer)
+  }, [newTodoId])
 
   const { query, setQuery, results } = useSearch(todos)
 
@@ -191,7 +202,7 @@ export function TodoList() {
     prevActiveCount.current = allActiveCount
   }, [allActiveCount, allCompletedCount])
 
-  const handleAdd = (text: string) => {
+  const handleAdd = async (text: string) => {
     if (!listId) return
     const duplicate = todos.some(
       (t) => t.text.toLowerCase() === text.toLowerCase()
@@ -202,7 +213,12 @@ export function TodoList() {
       })
       return
     }
-    dispatch(addTodo({ listId, text }))
+    try {
+      const added = await dispatch(addTodo({ listId, text })).unwrap()
+      setNewTodoId(added.id)
+    } catch {
+      toast.error(`Could not add "${text}". Please try again.`)
+    }
   }
 
   const handleToggle = (id: string, isCompleted: boolean) => {
@@ -439,6 +455,7 @@ export function TodoList() {
                     <SortableTodoItem
                       key={todo.id}
                       todo={todo}
+                      isNew={todo.id === newTodoId}
                       onToggle={handleToggle}
                       onDelete={handleDelete}
                       onEdit={handleEdit}
@@ -451,6 +468,7 @@ export function TodoList() {
                 <TodoItem
                   key={todo.id}
                   todo={todo}
+                  isNew={todo.id === newTodoId}
                   onToggle={handleToggle}
                   onDelete={handleDelete}
                   onEdit={handleEdit}
