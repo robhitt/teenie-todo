@@ -178,20 +178,22 @@ export function TodoItem({ todo, onToggle, onDelete, onEdit }: TodoItemProps) {
             <Button
               variant="ghost"
               size="icon"
-              className="h-7 w-7"
+              className="h-7 w-7 text-muted-foreground hover:bg-blue-100 hover:text-blue-700"
               aria-label="Edit item"
+              title="Edit"
               onClick={handleEditStart}
             >
-              <Pencil className="h-3.5 w-3.5 text-muted-foreground" />
+              <Pencil className="h-3.5 w-3.5" />
             </Button>
             <Button
               variant="ghost"
               size="icon"
-              className="h-7 w-7"
+              className="h-7 w-7 text-muted-foreground hover:bg-red-100 hover:text-destructive"
               aria-label="Delete item"
+              title="Delete"
               onClick={(e) => { e.stopPropagation(); onDelete(todo.id) }}
             >
-              <Trash2 className="h-3.5 w-3.5 text-muted-foreground" />
+              <Trash2 className="h-3.5 w-3.5" />
             </Button>
           </div>
         )}
