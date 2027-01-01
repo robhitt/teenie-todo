@@ -1,8 +1,11 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 
+const TABLES = ['lists', 'todos', 'list_shares']
+
 /**
- * Pinged daily by Vercel Cron (see vercel.json) to keep the Supabase free-tier
- * project from auto-pausing after 7 days without database activity.
+ * Pinged four times a day by Vercel Cron to keep the Supabase free-tier project
+ * from being paused for low activity. vercel.json has four once-a-day entries
+ * because Vercel's Hobby plan rejects any single schedule that runs more often.
  */
 export default async function handler(_req: VercelRequest, res: VercelResponse) {
   const url = process.env.VITE_SUPABASE_URL
@@ -13,12 +16,21 @@ export default async function handler(_req: VercelRequest, res: VercelResponse) 
     return
   }
 
-  const response = await fetch(`${url}/rest/v1/lists?select=id&limit=1`, {
-    headers: {
-      apikey: anonKey,
-      Authorization: `Bearer ${anonKey}`,
-    },
-  })
+  // Real table reads, since Supabase looks at database activity.
+  // RLS returns no rows to signed-out requests, so this exposes nothing.
+  const statuses = await Promise.all(
+    TABLES.map(async (table) => {
+      try {
+        const response = await fetch(`${url}/rest/v1/${table}?select=id&limit=1`, {
+          headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}` },
+        })
+        return response.status
+      } catch {
+        return 0 // network failure
+      }
+    })
+  )
 
-  res.status(response.ok ? 200 : 502).json({ ok: response.ok, status: response.status })
+  const ok = statuses.every((status) => status === 200)
+  res.status(ok ? 200 : 502).json({ ok, statuses })
 }
