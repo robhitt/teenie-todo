@@ -112,6 +112,7 @@ export function TodoList() {
   const dispatch = useAppDispatch()
   const { items: todos, loading } = useAppSelector((state) => state.todos)
   const lists = useAppSelector((state) => state.lists.items)
+  const currentUserId = useAppSelector((state) => state.auth.user?.id)
 
   const currentList = lists.find((l) => l.id === listId)
 
@@ -387,7 +388,7 @@ export function TodoList() {
                 </p>
               )}
             </div>
-            {members.length > 1 && <AvatarStack members={members} />}
+            {members.length > 1 && <AvatarStack members={members} ownerId={currentList?.owner_id} currentUserId={currentUserId} />}
             <div className="relative">
               <Button variant="ghost" size="icon" className="h-11 w-11 md:h-9 md:w-9" aria-label="List options" aria-expanded={showMenu} onClick={() => { setShowMenu(!showMenu); setShowSortMenu(false) }}>
                 <MoreHorizontal className="h-4 w-4" />

@@ -63,7 +63,6 @@ export function Avatar({ profile, size = 'md', className }: AvatarProps) {
         getColor(profile.id),
         className
       )}
-      title={profile.display_name ?? profile.email ?? undefined}
     >
       {getInitials(profile)}
     </div>
